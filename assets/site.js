@@ -99,3 +99,52 @@
   var vids = document.querySelectorAll('video[autoplay]');
   for (var i = 0; i < vids.length; i++) { vids[i].removeAttribute('autoplay'); vids[i].pause(); }
 })();
+
+// In review: while the first version waits at the App Store and Google
+// Play, every page shows a pill under the header, and the store buttons
+// (whose pages do not exist yet) say so and lead to the email signup.
+// LAUNCH DAY: set IN_REVIEW to false. Nothing else needs to change.
+(function () {
+  var IN_REVIEW = true;
+  if (!IN_REVIEW) return;
+
+  var stores = document.querySelectorAll('a[href*="apps.apple.com/app/id6760365666"], a[href*="play.google.com/store/apps/details"]');
+  for (var i = 0; i < stores.length; i++) {
+    var a = stores[i];
+    var apple = a.href.indexOf('apple.com') !== -1;
+    a.textContent = (apple ? 'App Store' : 'Google Play') + ' · in review';
+    a.setAttribute('href', '/#contact');
+    a.classList.remove('primary', 'ghost');
+    a.classList.add('soon');
+  }
+  // With the store buttons quiet, the email signup is the main action.
+  var mail = document.querySelector('.hero .actions a.ghost[href$="#contact"]');
+  if (mail) { mail.classList.remove('ghost'); mail.classList.add('primary'); mail.parentNode.insertBefore(mail, mail.parentNode.firstChild); }
+
+  var closed = false;
+  try { closed = sessionStorage.getItem('reviewpill') === 'closed'; } catch (e) {}
+  if (closed) return;
+
+  var pill = document.createElement('div');
+  pill.className = 'reviewpill';
+  pill.setAttribute('role', 'status');
+  pill.innerHTML =
+    '<i class="rp-dot" aria-hidden="true"></i>' +
+    '<a class="rp-text" href="/#contact"><b>The app is in review.</b> In the App Store and Google Play soon.</a>' +
+    '<a class="rp-go" href="/#contact">Email me</a>' +
+    '<button type="button" aria-label="Close"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>';
+  document.body.appendChild(pill);
+  document.body.classList.add('has-reviewpill');
+  // The pill sits at the top of the page: it slides away once the reader
+  // scrolls down and comes back at the top.
+  var shown = false;
+  var place = function () { pill.classList.toggle('in', shown && window.scrollY < 220); };
+  window.addEventListener('scroll', place, { passive: true });
+  pill.querySelector('button').addEventListener('click', function () {
+    window.removeEventListener('scroll', place);
+    pill.parentNode.removeChild(pill);
+    document.body.classList.remove('has-reviewpill');
+    try { sessionStorage.setItem('reviewpill', 'closed'); } catch (e) {}
+  });
+  setTimeout(function () { shown = true; place(); }, 500);
+})();

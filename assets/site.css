@@ -350,3 +350,41 @@ body.preview .hero { min-height: 0; }
 .duo img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 22px; background: #000; }
 .duo figcaption { margin-top: 10px; font-family: var(--mono); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); }
 @media (max-width: 760px) { .duo-pair { grid-template-columns: 1fr; gap: 28px; } }
+
+/* ── In review: a pill under the header on every page while the first
+   version waits at the App Store and Google Play. site.js adds it and
+   relabels the store buttons; turn IN_REVIEW off there on launch day. ── */
+.reviewpill {
+  position: fixed; z-index: 40; left: 50%; top: 68px;
+  display: flex; align-items: center; gap: 10px;
+  max-width: calc(100% - 24px); padding: 9px 8px 9px 16px;
+  border-radius: 999px; background: var(--ink); color: #0A0A09;
+  font-size: 14px; font-weight: 600; line-height: 1.3;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55);
+  transform: translate(-50%, -18px); opacity: 0;
+  transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.3s ease;
+}
+.reviewpill:not(.in) { pointer-events: none; }
+.reviewpill.in { transform: translate(-50%, 0); opacity: 1; }
+.reviewpill .rp-dot { flex: none; width: 8px; height: 8px; border-radius: 999px; background: #0A0A09; box-shadow: 0 0 0 3px rgba(10, 10, 9, 0.16); }
+.reviewpill a { color: inherit; text-decoration: none; }
+.reviewpill a:hover { text-decoration: none; }
+.reviewpill .rp-text b { font-weight: 800; }
+.reviewpill .rp-go {
+  flex: none; padding: 6px 12px; border-radius: 999px; background: #0A0A09; color: var(--ink);
+  font-family: var(--mono); font-size: 11.5px; font-weight: 600; letter-spacing: 0.04em; white-space: nowrap;
+}
+.reviewpill button {
+  flex: none; display: grid; place-items: center; width: 28px; height: 28px; padding: 0;
+  border: 0; border-radius: 999px; background: transparent; color: #0A0A09; cursor: pointer;
+}
+.reviewpill button:hover { background: rgba(10, 10, 9, 0.1); }
+.reviewpill button:focus-visible, .reviewpill a:focus-visible { outline: 2px solid #0A0A09; outline-offset: 2px; }
+.btn.soon { border-color: var(--line); color: var(--ink-2); background: transparent; }
+.btn.soon:hover { transform: none; border-color: var(--line-strong); }
+@media (max-width: 640px) {
+  .reviewpill { top: 62px; width: calc(100% - 24px); font-size: 13px; padding-left: 14px; gap: 8px; }
+  .reviewpill .rp-text { flex: 1; }
+  body.has-reviewpill main::before { content: ""; display: block; height: 56px; }
+}
+@media (prefers-reduced-motion: reduce) { .reviewpill { transition: none; } }
