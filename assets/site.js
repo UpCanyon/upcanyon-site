@@ -103,15 +103,22 @@
 // In review: while the first version waits at the App Store and Google
 // Play, every page shows a pill under the header, and the store buttons
 // (whose pages do not exist yet) say so and lead to the email signup.
-// LAUNCH DAY: set IN_REVIEW to false. Nothing else needs to change.
+// One switch per store. Set a store to false the day its listing is live:
+// its button goes back to the real store link and the pill changes to match.
+// With both false the pill is gone and nothing else needs to change.
 (function () {
-  var IN_REVIEW = true;
-  if (!IN_REVIEW) return;
+  var APPLE_IN_REVIEW = true;
+  var PLAY_IN_REVIEW = false;
+  if (!APPLE_IN_REVIEW && !PLAY_IN_REVIEW) return;
+  var PLAY_URL = "https://play.google.com/store/apps/details?id=app.upcanyon.mobile";
+  var APPLE_URL = "https://apps.apple.com/app/id6760365666";
 
   var stores = document.querySelectorAll('a[href*="apps.apple.com/app/id6760365666"], a[href*="play.google.com/store/apps/details"]');
   for (var i = 0; i < stores.length; i++) {
     var a = stores[i];
     var apple = a.href.indexOf('apple.com') !== -1;
+    // The store that is live becomes the main button.
+    if (apple ? !APPLE_IN_REVIEW : !PLAY_IN_REVIEW) { a.classList.remove('ghost'); a.classList.add('primary'); continue; }
     a.textContent = (apple ? 'App Store' : 'Google Play') + ' · in review';
     a.setAttribute('href', '/#contact');
     a.classList.remove('primary', 'ghost');
@@ -119,19 +126,24 @@
   }
   // With the store buttons quiet, the email signup is the main action.
   var mail = document.querySelector('.hero .actions a.ghost[href$="#contact"]');
-  if (mail) { mail.classList.remove('ghost'); mail.classList.add('primary'); mail.parentNode.insertBefore(mail, mail.parentNode.firstChild); }
+  if (mail && APPLE_IN_REVIEW && PLAY_IN_REVIEW) { mail.classList.remove('ghost'); mail.classList.add('primary'); mail.parentNode.insertBefore(mail, mail.parentNode.firstChild); }
 
   var closed = false;
   try { closed = sessionStorage.getItem('reviewpill') === 'closed'; } catch (e) {}
   if (closed) return;
+
+  var text = '<b>The app is in review.</b> In the App Store and Google Play soon.';
+  var go = '/#contact', goLabel = 'Email me';
+  if (!PLAY_IN_REVIEW) { text = '<b>Now on Google Play.</b> The iPhone app is in review.'; go = PLAY_URL; goLabel = 'Get it'; }
+  if (!APPLE_IN_REVIEW) { text = '<b>Now in the App Store.</b> The Android app is in review.'; go = APPLE_URL; goLabel = 'Get it'; }
 
   var pill = document.createElement('div');
   pill.className = 'reviewpill';
   pill.setAttribute('role', 'status');
   pill.innerHTML =
     '<i class="rp-dot" aria-hidden="true"></i>' +
-    '<a class="rp-text" href="/#contact"><b>The app is in review.</b> In the App Store and Google Play soon.</a>' +
-    '<a class="rp-go" href="/#contact">Email me</a>' +
+    '<a class="rp-text" href="' + go + '">' + text + '</a>' +
+    '<a class="rp-go" href="' + go + '">' + goLabel + '</a>' +
     '<button type="button" aria-label="Close"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>';
   document.body.appendChild(pill);
   document.body.classList.add('has-reviewpill');
